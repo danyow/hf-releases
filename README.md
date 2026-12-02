@@ -10,6 +10,7 @@
 | `hf-x86_64-unknown-linux-musl` | Linux x86_64（静态链接） |
 | `hf-aarch64-unknown-linux-musl` | Linux aarch64（静态链接） |
 | `hf-aarch64-apple-darwin` | macOS Apple Silicon |
+| `hf-x86_64-apple-darwin` | macOS Intel |
 | `SHA256SUMS` | 上面各文件的校验和 |
 | `VERSION` | 版本号 |
 
