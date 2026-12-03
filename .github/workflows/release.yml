@@ -1,0 +1,33 @@
+# 源码仓库（私有）的 CI 用部署密钥推送 v* 标签，标签提交的 dist/ 下是二进制、SHA256SUMS 和 VERSION。
+# 这里校验后创建 Release，并标为最新，供 hf upgrade 匿名下载。
+name: 发布
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 校验
+        run: |
+          cd dist
+          sha256sum -c SHA256SUMS
+          [ "v$(cat VERSION)" = "$TAG" ] || { echo "VERSION 与标签不一致"; exit 1; }
+      - name: 创建 Release
+        run: |
+          notes=$(cat dist/NOTES 2>/dev/null || echo "$TAG")
+          files=$(ls dist/hf-* dist/SHA256SUMS dist/VERSION)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" $files --clobber
+          else
+            gh release create "$TAG" $files --title "$TAG" --notes "$notes" --latest --verify-tag
+          fi
