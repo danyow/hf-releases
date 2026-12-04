@@ -1,0 +1,1 @@
+发布 0.2.0：切换到 Rust 版：节点安装改为下载 Rust 二进制，fleet upgrade 可引导纯 Python 节点

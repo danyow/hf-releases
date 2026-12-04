@@ -1,0 +1,4 @@
+93e3ae7b92faf98e8c27593c82fdfb74c7bfad41b9800b8d732cfccb4053158d  hf-aarch64-apple-darwin
+64ba40ea0e22347c065240320c9a6c9ce2a4837f7ef2ac59e7947e69241bd54f  hf-aarch64-unknown-linux-musl
+ee43fe10577db899b7aca776770b36704a76f31fbc1de281ec55fce007cc452f  hf-x86_64-apple-darwin
+7e39474438b5987bef782ec556507f3ebe292a10e903cddce790401124df3d57  hf-x86_64-unknown-linux-musl
