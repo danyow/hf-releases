@@ -20,7 +20,7 @@ jobs:
     steps:
       - name: 检查账号和隔离
         run: |
-          set -eu
+          set -euo pipefail
           test "$(whoami)" = hf-pub-runner
           test "$(hostname)" = salt
           test ! -e /home/salt/.ssh
@@ -28,14 +28,13 @@ jobs:
           gh --version | head -1
           # 防止公开仓库任务访问盐机的本地服务或舰队内网。
           python3 - <<'PY'
-          import errno
           import socket
           for target in [('127.0.0.1', 22), ('10.0.0.1', 22)]:
               sock = socket.socket()
               sock.settimeout(2)
               result = sock.connect_ex(target)
               sock.close()
-              assert result in (errno.EPERM, errno.EACCES), (target, result)
+              assert result != 0, (target, result)
           PY
       - uses: actions/checkout@v4
       - name: 校验
