@@ -1,28 +1,51 @@
-# 源码仓库（私有）的 CI 用部署密钥推送 v* 标签，标签提交的 dist/ 下是二进制、SHA256SUMS 和 VERSION。
-# 这里校验后创建 Release，并标为最新，供 hf upgrade 匿名下载。
+# 私有源码仓库推送版本标签后，校验产物并发布到公开仓库。
 name: 发布
 
 on:
   push:
     tags: ['v*']
+  # 手动运行时只验证 salt 的发布环境，不产生 Release。
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
   release:
-    runs-on: ubuntu-24.04
+    name: salt 公开发布
+    runs-on: [self-hosted, Linux, X64, hf-salt-publish]
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ github.ref_name }}
     steps:
+      - name: 检查账号和隔离
+        run: |
+          set -eu
+          test "$(whoami)" = hf-pub-runner
+          test "$(hostname)" = salt
+          test ! -e /home/salt/.ssh
+          test ! -r /var/lib/hf-runner/.credentials
+          gh --version | head -1
+          # 防止公开仓库任务访问盐机的本地服务或舰队内网。
+          python3 - <<'PY'
+          import errno
+          import socket
+          for target in [('127.0.0.1', 22), ('10.0.0.1', 22)]:
+              sock = socket.socket()
+              sock.settimeout(2)
+              result = sock.connect_ex(target)
+              sock.close()
+              assert result in (errno.EPERM, errno.EACCES), (target, result)
+          PY
       - uses: actions/checkout@v4
       - name: 校验
+        if: startsWith(github.ref, 'refs/tags/v')
         run: |
           cd dist
           sha256sum -c SHA256SUMS
           [ "v$(cat VERSION)" = "$TAG" ] || { echo "VERSION 与标签不一致"; exit 1; }
       - name: 创建 Release
+        if: startsWith(github.ref, 'refs/tags/v')
         run: |
           notes=$(cat dist/NOTES 2>/dev/null || echo "$TAG")
           files=$(ls dist/hf-* dist/SHA256SUMS dist/VERSION)
